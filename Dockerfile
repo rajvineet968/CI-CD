@@ -1,19 +1,24 @@
+FROM python:3.11-slim
 
-FROM python:3.10-slim
-
+# Work directory inside container
 WORKDIR /app
 
-# Install system deps (optional, keep minimal)
-RUN pip install --upgrade pip
+# Install system dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    && rm -rf /var/lib/apt/lists/*
 
-# Copy requirements and install
+# Copy dependency file
 COPY requirements.txt .
-RUN pip install -r requirements.txt
 
-# Copy app code and models
+# Install Python dependencies
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy project
 COPY . .
 
+# Expose FastAPI port
 EXPOSE 8000
 
-# Start FastAPI app (from Step 5)
+# Run API automatically
 CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000"]

@@ -47,6 +47,12 @@ class Transaction(BaseModel):
 def home():
     return {"message": "Fraud Detection API is live 🚀"}
 
+from datetime import datetime
+import os
+
+LOG_PATH = "logs/predictions.csv"
+os.makedirs("logs", exist_ok=True)
+
 @app.post("/predict")
 def predict(transaction: Transaction):
     start = time.time()
@@ -56,6 +62,17 @@ def predict(transaction: Transaction):
     prediction = int(probability >= 0.5)
 
     latency = round((time.time() - start) * 1000, 2)
+
+    # ----- Logging for monitoring -----
+    log_entry = {
+        "timestamp": datetime.utcnow().isoformat(),
+        "prediction": prediction,
+        "probability": float(probability),
+        "latency_ms": latency,
+        **transaction.dict()  # store feature data for data drift monitoring
+    }
+
+    pd.DataFrame([log_entry]).to_csv(LOG_PATH, mode="a", header=not os.path.exists(LOG_PATH), index=False)
 
     return {
         "prediction": prediction,

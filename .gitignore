@@ -1,0 +1,16 @@
+# Ignore datasets
+data/*.csv
+
+# Keep only small files, ignore processed large data
+data/processed/*.csv
+
+# Ignore models
+models/*.pkl
+
+# Ignore ML logs
+mlruns/
+data/
+
+# Python cache
+__pycache__/
+*.pyc
